@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Attendance System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 25px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #0001;
+}
+
+h1 {
+    text-align: center;
+    color: #1e293b;
+}
+
+.stats {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.stat {
+    flex: 1;
+    background: #e0e7ff;
+    padding: 18px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+.stat h2 {
+    color: #2563eb;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    margin: 5px;
+}
+
+button {
+    padding: 11px 15px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    color: white;
+    margin: 3px;
+}
+
+.add {
+    background: #2563eb;
+}
+
+.present {
+    background: #16a34a;
+}
+
+.absent {
+    background: #dc2626;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+}
+
+th {
+    background: #1e293b;
+    color: white;
+}
+
+#search {
+    width: 95%;
+    margin-top: 20px;
+}
+
+@media(max-width:600px) {
+    .stats {
+        flex-direction: column;
+    }
+
+    .container {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎓 Student Attendance System</h1>
+
+<h3>Add New Student</h3>
+
+<input id="name" type="text" placeholder="Student Name">
+<input id="roll" type="text" placeholder="Roll Number">
+
+<button class="add" onclick="addStudent()">
+Add Student
+</button>
+
+<div class="stats">
+    <div class="stat">
+        <h3>Total Students</h3>
+        <h2 id="total">0</h2>
+    </div>
+
+    <div class="stat">
+        <h3>Present</h3>
+        <h2 id="presentCount">0</h2>
+    </div>
+
+    <div class="stat">
+        <h3>Absent</h3>
+        <h2 id="absentCount">0</h2>
+    </div>
+</div>
+
+<h3>Student Records</h3>
+
+<input id="search" type="text"
+placeholder="Search student..."
+oninput="displayStudents()">
+
+<table>
+<thead>
+<tr>
+<th>Roll No.</th>
+<th>Name</th>
+<th>Attendance</th>
+</tr>
+</thead>
+
+<tbody id="studentList"></tbody>
+</table>
+
+<h3 id="percentage">Attendance: 0%</h3>
+
+</div>
+
+<script>
+
+let students = JSON.parse(
+    localStorage.getItem("students") || "[]"
+);
+
+function saveData() {
+    localStorage.setItem(
+        "students",
+        JSON.stringify(students)
+    );
+}
+
+function addStudent() {
+    let name = document.getElementById("name").value.trim();
+    let roll = document.getElementById("roll").value.trim();
+
+    if (!name || !roll) {
+        alert("Please enter name and roll number!");
+        return;
+    }
+
+    if (students.some(s => s.roll === roll)) {
+        alert("Roll number already exists!");
+        return;
+    }
+
+    students.push({
+        name: name,
+        roll: roll,
+        status: "Not Marked"
+    });
+
+    document.getElementById("name").value = "";
+    document.getElementById("roll").value = "";
+
+    saveData();
+    displayStudents();
+}
+
+function markAttendance(index, status) {
+    students[index].status = status;
+    saveData();
+    displayStudents();
+}
+
+function displayStudents() {
+    let list = document.getElementById("studentList");
+    let search = document.getElementById("search").value.toLowerCase();
+
+    list.innerHTML = "";
+
+    students.forEach((student, index) => {
+        if (
+            !student.name.toLowerCase().includes(search) &&
+            !student.roll.toLowerCase().includes(search)
+        ) return;
+
+        list.innerHTML += `
+        <tr>
+            <td>${student.roll}</td>
+            <td>${student.name}</td>
+            <td>
+                <button class="present"
+                onclick="markAttendance(${index}, 'Present')">
+                Present
+                </button>
+
+                <button class="absent"
+                onclick="markAttendance(${index}, 'Absent')">
+                Absent
+                </button>
+
+                <br>${student.status}
+            </td>
+        </tr>`;
+    });
+
+    let total = students.length;
+    let present = students.filter(s => s.status === "Present").length;
+    let absent = students.filter(s => s.status === "Absent").length;
+    let marked = present + absent;
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("presentCount").innerText = present;
+    document.getElementById("absentCount").innerText = absent;
+
+    let percentage = marked === 0 ? 0 : (present / marked) * 100;
+
+    document.getElementById("percentage").innerText =
+        "Attendance: " + percentage.toFixed(1) + "%";
+}
+
+displayStudents();
+
+</script>
+
+</body>
+</html>
